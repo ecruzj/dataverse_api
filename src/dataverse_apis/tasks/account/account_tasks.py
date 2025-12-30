@@ -252,6 +252,7 @@ def call_deactivate_accounts(
     performed_by: Optional[str] = None,
     output_path: Optional[Path | str] = None,
     data_dir: Optional[Path | str] = None,
+    save_account_id_file: bool = False
 ) -> pd.DataFrame:
     """
     Main task.
@@ -286,7 +287,7 @@ def call_deactivate_accounts(
     
     ids_output = _build_ids_output_path(df, data_dir_path)
 
-    if ids_output is not None:
+    if ids_output is not None and save_account_id_file:
         df_with_ids.to_excel(ids_output, index=False)
         logger.info("Saved DataFrame with resolved-account IDs to: %s", ids_output)
             
@@ -386,6 +387,7 @@ def call_reactivate_accounts(
     note_id_column: Optional[str] = None,
     output_path: Optional[Path | str] = None,
     data_dir: Optional[Path | str] = None,
+    save_account_id_file: bool = False
 ) -> pd.DataFrame:
     """
     Reactivate accounts and delete the deactivation note.
@@ -421,7 +423,7 @@ def call_reactivate_accounts(
     
     ids_output = _build_ids_output_path(df, data_dir_path)
 
-    if ids_output is not None:
+    if ids_output is not None and save_account_id_file:
         df_with_ids.to_excel(ids_output, index=False)
         logger.info("Saved DataFrame with resolved-account IDs to: %s", ids_output)
 

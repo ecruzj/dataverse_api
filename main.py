@@ -5,46 +5,50 @@ from src.dataverse_apis.tasks.fetch_accounts import main as fetch_accounts_task,
 from src.dataverse_apis.tasks.sharepoint_documents import get_documents_for_account, build_sharepoint_folder_url, get_latest_location_for_object_id, get_relativeurls_for_object_id, list_files_sharepoint_rest, download_from_sharepoint
 from src.dataverse_apis.tasks.merge_accounts import process_merge_for_all_groups, call_create_account
 from src.dataverse_apis.core.services.dataverse_client import call_dataverse
+from src.dataverse_apis.core.guards.production_guard import require_production_confirmation
 
 from src.dataverse_apis.tasks.account.account_tasks import call_deactivate_accounts, call_reactivate_accounts
 
+@require_production_confirmation
 def main():
     setup_logging(app_name="dataverse_apis")  # Logging setup
     log = get_logger(__name__)
     
     ## REACTIVATE ACCOUNTS START
-    # log.info("Reactivation script started")
+    log.info("Reactivation script started")
     
-    # results_df = call_reactivate_accounts(
-    #     df="accounts_to_reactivate_ICPS.xlsx",  # ya con BUS ID + accountid
-    #     bus_id_columns=["BUS ID"],
-    #     # note_id_column="annotationid",  # si decides extraer esto antes
-    #     output_path="reactivated_accounts_results.xlsx",
-    # )
+    results_df = call_reactivate_accounts(
+        df="IndividualReactive_Trung_with_ids.xlsx",  # with BUS ID + accountid
+        bus_id_columns=["BUS ID"],
+        # note_id_column="annotationid",  # if you decide to extract this before reactivation
+        output_path="reactivated_accounts_results.xlsx",
+        save_account_id_file=True
+    )
 
-    # print("Done. Reactivation results saved.")
-    # print(results_df.head())
+    print("Done. Reactivation results saved.")
+    print(results_df.head())
     
     ## REACTIVATE ACCOUNTS END
     
     ## DEACTIVATE ACCOUNTS START
-    log.info("Deactivation script started")
-    today_str = date.today().strftime("%B %d, %Y")
-    reason = (
-        f"This account was deactivated on <strong>{today_str}</strong> due to the absence of any associated entities."
-        "The data on this account is considered outdated and no longer relevant for active operations"
-    )
-    results_df = call_deactivate_accounts(
-        df="accounts_to_deactivate_ICPS.xlsx",
-        bus_id_columns=["BUS ID"],
-        reason_text= reason,
-        performed_by="<strong>Josue Cruz with Dataverse_APIs (Batch #3)</strong><br>"
-            "Supervised by: <strong>Trung Quach</strong> and <strong>Leila Rigor</strong><br>",
-        output_path="data/deactivated_accounts_results.xlsx",
-    )
+    # log.info("Deactivation script started")
+    # today_str = date.today().strftime("%B %d, %Y")
+    # batch_number = "2"
+    # reason = (
+    #     f"This account was deactivated on <strong>{today_str}</strong> due to the absence of any associated entities."
+    #     "The data on this account is considered outdated and no longer relevant for active operations"
+    # )
+    # results_df = call_deactivate_accounts(
+    #     df="IndividualReactive_Trung_with_ids.xlsx",
+    #     bus_id_columns=["BUS ID"],
+    #     reason_text= reason,
+    #     performed_by=f"<strong>Josue Cruz</strong> with <strong>Dataverse_APIs in Batch #{batch_number}</strong><br>"
+    #         "Supervised by: <strong>Trung Quach</strong> and <strong>Leila Rigor</strong><br>",
+    #     output_path="data/deactivated_accounts_results.xlsx"
+    # )
 
-    print("Done. Results saved to data/deactivated_accounts_results.xlsx")
-    print(results_df.head())    
+    # print("Done. Results saved to data/deactivated_accounts_results.xlsx")
+    # print(results_df.head())    
     ## DEACTIVATE ACCOUNTS END
     
     # accounts = fetch_accounts_from_ICPS()
