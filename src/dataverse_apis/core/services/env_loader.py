@@ -1,10 +1,12 @@
 from __future__ import annotations
 import os
 from pathlib import Path
+from urllib.parse import urlparse
 from functools import lru_cache
 from dotenv import load_dotenv, dotenv_values
 
 from .runtime_paths import resolve_runtime_path
+from .utils import detect_environment_from_url
 
 CANDIDATES = [".env", "resources/.env"]  # search order
 
@@ -35,3 +37,19 @@ def get_env_variable_value(key: str, default: str | None = None, *, required: bo
 def env_source_path() -> str | None:
     """Actual path from where the .env was loaded (or None if not found)."""
     return _load_env()["path"]
+
+def get_dataverse_base_uri(*, required: bool = True) -> str | None:
+    """
+    Returns DATAVERSE_BASE_URI from .env / system env using the existing loader.
+    """
+    return get_env_variable_value("DATAVERSE_BASE_URI", default=None, required=required)
+
+def get_dataverse_environment() -> str:
+    """
+    Detects environment from DATAVERSE_BASE_URI.
+    Rules:
+      - If 'uat' appears in the URI -> UAT
+      - Else -> PROD (default)
+    """
+    base_uri = get_dataverse_base_uri(required=True)
+    return detect_environment_from_url(base_uri)

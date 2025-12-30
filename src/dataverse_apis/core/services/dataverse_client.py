@@ -1,5 +1,7 @@
 import os
 import requests
+
+from .utils import detect_environment_from_url
 from ..auth.msal_auth import get_access_token_with_msal_default
 from ..auth.msal_auth import get_access_token_with_msal_default
 from dotenv import load_dotenv
@@ -80,10 +82,13 @@ def call_dataverse(endpoint: str, method: str = "GET", data: dict = None, header
                 json_payload = {"raw": response.text}
         else:
             json_payload = {}
+        
+        environment = detect_environment_from_url(full_url) # detect environment from URL UAT/PROD
 
         return {
             "status": "success",
             "status_code": response.status_code,
+            "environment": environment,
             **json_payload,
         }
     except requests.exceptions.HTTPError:

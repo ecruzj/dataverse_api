@@ -37,6 +37,7 @@ def deactivate_account_with_note(
     Deactivate an account and create a note on the timeline explaining what happened.
     """
     result: Dict[str, Any] = {
+        "environment": None,
         "account_id": account_id,
         "deactivated": False,
         "note_created": False,
@@ -52,6 +53,7 @@ def deactivate_account_with_note(
         if deactivate_resp.get("status") == "error":
             return result  # Early return on error
         
+        result["environment"] = deactivate_resp.get("environment")
         result["deactivated"] = True
         result["deactivate_response"] = deactivate_resp
 
@@ -110,6 +112,7 @@ def reactivate_account_and_delete_note(
     - If it has a value, try deleting that annotation.
     """
     result: Dict[str, Any] = {
+        "environment": None,
         "account_id": account_id,
         "reactivated": False,
         "note_deleted": False,
@@ -124,6 +127,7 @@ def reactivate_account_and_delete_note(
         if reactivate_resp.get("status") == "error":
             return result  # Early return on error
         
+        result["environment"] = reactivate_resp.get("environment")
         result["reactivated"] = True
         result["reactivate_response"] = reactivate_resp
 
